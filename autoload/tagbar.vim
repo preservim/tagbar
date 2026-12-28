@@ -3223,13 +3223,14 @@ function! s:GetNearbyTag(request, forcecurrent, ...) abort
     for line in range(curline, endline, increment)
         if has_key(fileinfo.fline, line)
             let curtag = fileinfo.fline[line]
-            if a:request ==# 'nearest-stl' && typeinfo.getKind(curtag.fields.kind).stl
-                let tag = curtag
-                break
-            elseif a:request ==# 'scoped-stl'
-                        \ && typeinfo.getKind(curtag.fields.kind).stl
-                        \ && curtag.fields.line <= curline
-                        \ && curline <= curtag.fields.end
+            if a:request ==# 'nearest-stl' || a:request ==# 'scoped-stl'
+                if !typeinfo.getKind(curtag.fields.kind).stl
+                    continue
+                endif
+                if a:request ==# 'scoped-stl' &&
+                            \ (curline < curtag.fields.line || curline > curtag.fields.end)
+                    continue
+                endif
                 let tag = curtag
                 break
             elseif a:request ==# 'nearest' || (line == curline && ignore_curline == 0)
